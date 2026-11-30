@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xarxes · Vòlei Sant Celoni</title>
+<meta name="theme-color" content="#b3121f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--ink:#1a1d23;--muted:#6b7280;--line:#e5e7eb;
+  --brand:#b3121f;--brand2:#d92332;
+  --esp:#d92332;--esp-bg:#fde4e6;--fix:#7a1520;--fix-bg:#f6e7e8;--ext:#8b8f97;--ext-bg:#f0f0f2;
+  --pend:#9ca3af;--dis:#ca8a04;--dis-bg:#fef6d8;--llest:#2563eb;--pub:#16a34a;--pub-bg:#e3f6ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1;line-height:1.2}
+.top h1 small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.iconbtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tab{flex:1;background:none;border:0;color:#fff;opacity:.7;padding:10px 0;font-size:15px;font-weight:600;border-bottom:3px solid transparent;cursor:pointer}
+.tab.on{opacity:1;border-bottom-color:#fff}
+main{max-width:980px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.monthnav{display:flex;align-items:center;gap:6px;flex:1;min-width:220px}
+.monthnav h2{margin:0;font-size:19px;flex:1;text-align:center;text-transform:capitalize}
+.nav{background:var(--card);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 2px 10px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+/* calendar */
+.cal{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow div{padding:8px 4px;font-size:12px;font-weight:600;color:var(--muted);text-align:center;background:#fafbfc;border-bottom:1px solid var(--line)}
+.day{min-height:92px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;cursor:pointer;position:relative;overflow:hidden}
+.day:nth-child(7n){border-right:0}
+.day.out{background:#fafbfc;cursor:default}
+.day.out .num{color:#c4c8cf}
+.day.we{background:#fbfbfc}
+.num{font-size:13px;font-weight:600;margin-bottom:3px;display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%}
+.day.today .num{background:var(--brand2);color:#fff}
+.ev{font-size:11px;line-height:1.25;padding:2px 5px;border-radius:5px;margin-bottom:3px;background:var(--b);color:var(--ink);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.pub{opacity:.55;text-decoration:line-through}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.day.sel{outline:2px solid var(--brand2);outline-offset:-2px}
+@media (max-width:640px){
+  .day{min-height:58px;padding:4px 3px}
+  .ev{display:none}
+  .dots{display:flex}
+  .num{font-size:12px}
+}
+/* list */
+.week{margin-bottom:16px}
+.week h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:14px 4px 8px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;border-left:4px solid var(--c)}
+.item .date{width:46px;flex:none;text-align:center}
+.item .date b{display:block;font-size:20px;line-height:1}
+.item .date span{font-size:11px;color:var(--muted);text-transform:uppercase}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:600;font-size:14.5px;line-height:1.3}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{font-size:11.5px;padding:3px 8px;border-radius:999px;background:#f1f2f4;color:#374151;white-space:nowrap}
+.pill.tipo{background:var(--b);color:var(--c);font-weight:600}
+.st-Pendent,.st-{background:#f1f2f4;color:#6b7280}
+.st-En\ disseny{background:var(--dis-bg);color:#92400e}
+.st-Llest{background:#e6eefe;color:#2563eb}
+.st-Publicat{background:var(--pub-bg);color:var(--pub)}
+.item.late{box-shadow:inset 0 0 0 1px #f5c56b}
+.warn{color:#b45309;font-weight:600;font-size:12.5px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.more{display:block;margin:6px auto 0;background:none;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+/* summary */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.sum b{display:block;font-size:22px}
+.sum span{font-size:12px;color:var(--muted)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:18px 18px 0 0;max-height:82vh;overflow:auto;transform:translateY(100%);transition:transform .25s;padding:8px 14px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#cfd3da;margin:4px auto 10px}
+.sheet h2{margin:0 0 10px;font-size:18px}
+.det{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px;margin-bottom:10px}
+.det .t{font-weight:700;font-size:15.5px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.notes{margin-top:9px;font-size:13.5px;background:#fafbfc;border-radius:8px;padding:8px 10px;line-height:1.4}
+.status{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 0}
+.seg{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:70px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 4px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.actions{display:flex;gap:8px;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#eef0f3;color:var(--ink)}
+.btn.pri{background:var(--brand);color:#fff;flex:1}
+.btn.del{background:#fff;color:#b3121f;border:1px solid #f3c2c6}
+form.ed label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+form.ed input,form.ed select,form.ed textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+form.ed textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-150px);background:#1a1d23;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%)}
+.toast.err{background:#b3121f}
+.busy{opacity:.5;pointer-events:none}
+.status.err{color:#b91c1c}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Xarxes socials<small>Vòlei Sant Celoni · 2026-27</small></h1>
+    <button class="iconbtn" id="addBtn" title="Nova publicació" hidden>＋</button>
+    <button class="iconbtn" id="todayBtn" title="Avui">Avui</button>
+    <button class="iconbtn" id="reloadBtn" title="Actualitzar">↻</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-v="mes">Mes</button>
+    <button class="tab" data-v="llista">Properes</button>
+  </div>
+</header>
+
+<main>
+  <div class="bar">
+    <div class="monthnav" id="monthnav">
+      <button class="nav" id="prev" aria-label="Mes anterior">‹</button>
+      <h2 id="mtitle"></h2>
+      <button class="nav" id="next" aria-label="Mes següent">›</button>
+    </div>
+    <div class="chips" id="filters">
+      <button class="chip on" data-f="tots">Tots</button>
+      <button class="chip" data-f="esp">★ Especials</button>
+      <button class="chip" data-f="pend">Per fer</button>
+    </div>
+  </div>
+  <div class="legend">
+    <span style="--c:var(--esp)">Data especial</span>
+    <span style="--c:var(--fix)">Fix setmanal</span>
+    <span style="--c:var(--ext)">Extra</span>
+  </div>
+
+  <section id="vMes">
+    <div class="cal">
+      <div class="dow"><div>dl</div><div>dt</div><div>dc</div><div>dj</div><div>dv</div><div>ds</div><div>dg</div></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="vLlista" hidden>
+    <div class="sum" id="sum"></div>
+    <div id="list"></div>
+  </section>
+
+  <p class="status" id="status"></p>
+  <button class="more" id="expBtn">⬇ Descarregar còpia (CSV per a Excel)</button>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIGURACIÓ =================
+   API_URL: adreça del Worker de Cloudflare (mira worker.js i el README).
+   Si es deixa buit, l'app funciona en "mode local": es pot editar,
+   però els canvis només es guarden en aquest dispositiu. */
+const API_URL = "https://xarxes-volei.comunicacio-93b.workers.dev/";
+/* ================================================= */
+
+const FALLBACK = [{"d":"2026-12-02","p":"Jugador/a de la setmana","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s1"},{"d":"2026-12-03","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s2"},{"d":"2026-12-04","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s3"},{"d":"2026-12-05","p":"Dia del Voluntariat: gràcies a famílies, entrenadors i voluntaris","t":"Data especial","f":"Carrusel","n":2,"e":"","r":"","i":"Foto de grup de voluntaris/entrenadors + missatge d'agraïment. Etiquetar-los.","id":"s4"},{"d":"2026-12-06","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s5"},{"d":"2026-12-07","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s6"},{"d":"2026-12-09","p":"Categoria protagonista","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s7"},{"d":"2026-12-10","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s8"},{"d":"2026-12-11","p":"Loteria / rifa de Nadal del club (recordatori)","t":"Data especial","f":"Post + story","n":1,"e":"","r":"","i":"Opcional, si el club ven loteria. On comprar-la i fins quan.","id":"s9"},{"d":"2026-12-11","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s10"},{"d":"2026-12-13","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s11"},{"d":"2026-12-14","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s12"},{"d":"2026-12-16","p":"Darrere l'entrenament","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s13"},{"d":"2026-12-17","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s14"},{"d":"2026-12-18","p":"Últim cap de setmana de l'any + horaris de vacances","t":"Data especial","f":"Post + story","n":1,"e":"","r":"","i":"Quins dies no hi ha entrenament i quan es torna.","id":"s15"},{"d":"2026-12-18","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s16"},{"d":"2026-12-24","p":"NADAL: felicitació del club","t":"Data especial","f":"Carrusel","n":3,"e":"","r":"","i":"1) Felicitació amb logo, 2) foto de totes les categories, 3) gràcies als patrocinadors.","id":"s17"},{"d":"2026-12-28","p":"Dia dels Innocents: broma del club","t":"Data especial","f":"Post o reel","n":1,"e":"","r":"","i":"Alguna cosa lleugera: 'fitxatge estrella', entrenador que canvia d'esport… Revelar-ho a stories.","id":"s18"},{"d":"2026-12-31","p":"Resum 2026 + Bon any 2027","t":"Data especial","f":"Carrusel","n":5,"e":"","r":"","i":"Millors moments de l'any (1 foto per mes o per fita) i tancament amb 'Bon any 2027'.","id":"s19"},{"d":"2027-01-05","p":"Reis: carta del club als Reis Mags","t":"Data especial","f":"Carrusel","n":2,"e":"","r":"","i":"Desitjos del club/jugadors per al 2027 (guanyar la lliga, més socis, xarxa nova…).","id":"s20"},{"d":"2027-01-07","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s21"},{"d":"2027-01-08","p":"Tornem: calendari de gener","t":"Data especial","f":"Post + story","n":1,"e":"","r":"","i":"Data de tornada als entrenaments i primers partits.","id":"s22"},{"d":"2027-01-08","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s23"},{"d":"2027-01-10","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s24"},{"d":"2027-01-11","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s25"},{"d":"2027-01-13","p":"Coneix l'entrenador/a","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s26"},{"d":"2027-01-14","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s27"},{"d":"2027-01-15","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s28"},{"d":"2027-01-17","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s29"},{"d":"2027-01-18","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s30"},{"d":"2027-01-20","p":"Tècnica o repte de la setmana","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s31"},{"d":"2027-01-21","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s32"},{"d":"2027-01-22","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s33"},{"d":"2027-01-24","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s34"},{"d":"2027-01-25","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s35"},{"d":"2027-01-27","p":"Throwback / foto antiga del club","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s36"},{"d":"2027-01-28","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s37"},{"d":"2027-01-29","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s38"},{"d":"2027-01-31","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s39"},{"d":"2027-02-01","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s40"},{"d":"2027-02-03","p":"Jugador/a de la setmana","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s41"},{"d":"2027-02-04","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s42"},{"d":"2027-02-05","p":"Carnaval: entrenament disfressat","t":"Data especial","f":"Carrusel + reel","n":3,"e":"","r":"","i":"Fotos de les categories disfressades. Ideal per demanar que etiquetin les famílies.","id":"s43"},{"d":"2027-02-05","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s44"},{"d":"2027-02-07","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s45"},{"d":"2027-02-08","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s46"},{"d":"2027-02-09","p":"Aniversari del voleibol (9 febr. 1895)","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Dada curiosa de la història del vòlei + pregunta per als comentaris.","id":"s47"},{"d":"2027-02-10","p":"Categoria protagonista","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s48"},{"d":"2027-02-11","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s49"},{"d":"2027-02-12","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s50"},{"d":"2027-02-14","p":"Sant Valentí: 'el nostre amor és el vòlei'","t":"Data especial","f":"Post o reel","n":1,"e":"","r":"","i":"Parelles de joc (col·locador/a + atacant), o 'per què estimo el vòlei' en frases.","id":"s51"},{"d":"2027-02-14","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s52"},{"d":"2027-02-15","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s53"},{"d":"2027-02-17","p":"Darrere l'entrenament","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s54"},{"d":"2027-02-18","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s55"},{"d":"2027-02-19","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s56"},{"d":"2027-02-21","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s57"},{"d":"2027-02-22","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s58"},{"d":"2027-02-24","p":"Coneix l'entrenador/a","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s59"},{"d":"2027-02-25","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s60"},{"d":"2027-02-26","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s61"},{"d":"2027-02-28","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s62"},{"d":"2027-03-01","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s63"},{"d":"2027-03-03","p":"Tècnica o repte de la setmana","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s64"},{"d":"2027-03-04","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s65"},{"d":"2027-03-05","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s66"},{"d":"2027-03-07","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s67"},{"d":"2027-03-08","p":"Dia de la Dona: les nostres jugadores","t":"Data especial","f":"Carrusel","n":3,"e":"","r":"","i":"Equips femenins, entrenadores i referents del club.","id":"s68"},{"d":"2027-03-08","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s69"},{"d":"2027-03-10","p":"Throwback / foto antiga del club","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s70"},{"d":"2027-03-11","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s71"},{"d":"2027-03-12","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s72"},{"d":"2027-03-14","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s73"},{"d":"2027-03-15","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s74"},{"d":"2027-03-17","p":"Jugador/a de la setmana","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s75"},{"d":"2027-03-18","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s76"},{"d":"2027-03-19","p":"Dia del Pare / Sant Josep","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Pares que acompanyen cada cap de setmana. Foto a la grada.","id":"s77"},{"d":"2027-03-19","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s78"},{"d":"2027-03-21","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s79"},{"d":"2027-03-22","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s80"},{"d":"2027-03-24","p":"Categoria protagonista","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s81"},{"d":"2027-03-25","p":"Setmana Santa: horaris + Bona Pasqua (mona)","t":"Data especial","f":"Carrusel","n":2,"e":"","r":"","i":"Dies sense entrenament i felicitació. Foto amb la mona si n'hi ha.","id":"s82"},{"d":"2027-03-31","p":"Darrere l'entrenament","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s83"},{"d":"2027-04-01","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s84"},{"d":"2027-04-02","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s85"},{"d":"2027-04-04","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s86"},{"d":"2027-04-05","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s87"},{"d":"2027-04-06","p":"Dia Internacional de l'Esport","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Valors de l'esport d'equip. Bona excusa per captar jugadors.","id":"s88"},{"d":"2027-04-07","p":"Coneix l'entrenador/a","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s89"},{"d":"2027-04-08","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s90"},{"d":"2027-04-09","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s91"},{"d":"2027-04-11","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s92"},{"d":"2027-04-12","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s93"},{"d":"2027-04-14","p":"Tècnica o repte de la setmana","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s94"},{"d":"2027-04-15","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s95"},{"d":"2027-04-16","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s96"},{"d":"2027-04-18","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s97"},{"d":"2027-04-19","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s98"},{"d":"2027-04-21","p":"Throwback / foto antiga del club","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s99"},{"d":"2027-04-22","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s100"},{"d":"2027-04-23","p":"SANT JORDI: roses i llibres","t":"Data especial","f":"Carrusel","n":3,"e":"","r":"","i":"1) Rosa amb pilota, 2) llibres recomanats pels entrenadors, 3) foto d'equip. Molt compartit a Catalunya.","id":"s101"},{"d":"2027-04-23","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s102"},{"d":"2027-04-25","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s103"},{"d":"2027-04-26","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s104"},{"d":"2027-04-28","p":"Jugador/a de la setmana","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s105"},{"d":"2027-04-29","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s106"},{"d":"2027-04-30","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s107"},{"d":"2027-05-02","p":"Dia de la Mare","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Mares a la grada. Demanar fotos a les famílies.","id":"s108"},{"d":"2027-05-02","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s109"},{"d":"2027-05-03","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s110"},{"d":"2027-05-05","p":"Categoria protagonista","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s111"},{"d":"2027-05-06","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s112"},{"d":"2027-05-07","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s113"},{"d":"2027-05-09","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s114"},{"d":"2027-05-10","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s115"},{"d":"2027-05-12","p":"Darrere l'entrenament","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s116"},{"d":"2027-05-13","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s117"},{"d":"2027-05-14","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s118"},{"d":"2027-05-16","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s119"},{"d":"2027-05-17","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s120"},{"d":"2027-05-19","p":"Coneix l'entrenador/a","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s121"},{"d":"2027-05-20","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s122"},{"d":"2027-05-21","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s123"},{"d":"2027-05-23","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s124"},{"d":"2027-05-24","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s125"},{"d":"2027-05-26","p":"Tècnica o repte de la setmana","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s126"},{"d":"2027-05-27","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s127"},{"d":"2027-05-28","p":"Final de temporada: fotos d'equip + gràcies patrocinadors","t":"Data especial","f":"Carrusel","n":3,"e":"","r":"","i":"Foto oficial de cada categoria i logos dels patrocinadors.","id":"s128"},{"d":"2027-05-28","p":"Agenda del cap de setmana: partits","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s129"},{"d":"2027-05-30","p":"Stories en directe dels partits","t":"Extra","f":"Stories","n":0,"e":"","r":"","i":"","id":"s130"},{"d":"2027-05-31","p":"Resultats del cap de setmana","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s131"},{"d":"2027-06-02","p":"Throwback / foto antiga del club","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s132"},{"d":"2027-06-03","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s133"},{"d":"2027-06-04","p":"Campus d'estiu: inscripcions obertes","t":"Data especial","f":"Carrusel + story","n":2,"e":"","r":"","i":"Dates, edats, preu i enllaç. Repetir a stories cada setmana.","id":"s134"},{"d":"2027-06-04","p":"Agenda de la setmana (campus, festes, inscripcions)","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s135"},{"d":"2027-06-07","p":"Resum de temporada d'una categoria","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s136"},{"d":"2027-06-09","p":"Jugador/a de la setmana","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s137"},{"d":"2027-06-10","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s138"},{"d":"2027-06-11","p":"Inscripcions temporada 2027-28 / porta un amic","t":"Data especial","f":"Carrusel","n":2,"e":"","r":"","i":"Captació: entrenament de prova gratuït, categories i contacte.","id":"s139"},{"d":"2027-06-11","p":"Agenda de la setmana (campus, festes, inscripcions)","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s140"},{"d":"2027-06-14","p":"Resum de temporada d'una categoria","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s141"},{"d":"2027-06-16","p":"Categoria protagonista","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s142"},{"d":"2027-06-17","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s143"},{"d":"2027-06-18","p":"Festa de final de temporada / premis","t":"Data especial","f":"Carrusel + reel","n":3,"e":"","r":"","i":"Premiats, MVP per categoria, fotos de la festa.","id":"s144"},{"d":"2027-06-18","p":"Agenda de la setmana (campus, festes, inscripcions)","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s145"},{"d":"2027-06-21","p":"Resum de temporada d'una categoria","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s146"},{"d":"2027-06-23","p":"Bona revetlla de Sant Joan","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Felicitació curta.","id":"s147"},{"d":"2027-06-23","p":"Darrere l'entrenament","t":"Fix setmanal","f":"Reel","n":0,"e":"","r":"","i":"","id":"s148"},{"d":"2027-06-24","p":"Reel: millor jugada / tendència","t":"Extra","f":"Reel / TikTok","n":0,"e":"","r":"","i":"","id":"s149"},{"d":"2027-06-25","p":"Bon estiu: ens veiem al setembre","t":"Data especial","f":"Post","n":1,"e":"","r":"","i":"Tancament de temporada i data aproximada de tornada.","id":"s150"},{"d":"2027-06-25","p":"Agenda de la setmana (campus, festes, inscripcions)","t":"Fix setmanal","f":"Post + story","n":1,"e":"","r":"","i":"","id":"s151"},{"d":"2027-06-28","p":"Resum de temporada d'una categoria","t":"Fix setmanal","f":"Carrusel","n":3,"e":"","r":"","i":"","id":"s152"},{"d":"2027-06-30","p":"Coneix l'entrenador/a","t":"Fix setmanal","f":"Post","n":1,"e":"","r":"","i":"","id":"s153"}];
+
+const MESOS=["gener","febrer","març","abril","maig","juny","juliol","agost","setembre","octubre","novembre","desembre"];
+const DIES=["diumenge","dilluns","dimarts","dimecres","dijous","divendres","dissabte"];
+const DIES_C=["dg","dl","dt","dc","dj","dv","ds"];
+const TIPUS={"Data especial":{c:"var(--esp)",b:"var(--esp-bg)",k:"esp"},"Fix setmanal":{c:"var(--fix)",b:"var(--fix-bg)",k:"fix"},"Extra":{c:"var(--ext)",b:"var(--ext-bg)",k:"ext"}};
+
+let items=[], view="mes", filter="tots", cur=null, showPast=false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+
+function parseDate(s){
+  if(!s) return null; s=String(s).trim();
+  let m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return new Date(+m[1],m[2]-1,+m[3]);
+  m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){let y=+m[3]; if(y<100)y+=2000; return new Date(y,m[2]-1,+m[1]);}
+  return null;
+}
+function parseCSV(text){
+  const out=[];let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c=='"'){ if(text[i+1]=='"'){f+='"';i++} else q=false } else f+=c; }
+    else if(c=='"') q=true; else if(c==','){row.push(f);f=""} else if(c=='\n'){row.push(f);out.push(row);row=[];f=""} else if(c!='\r') f+=c;
+  }
+  if(f!==""||row.length){row.push(f);out.push(row)}
+  return out;
+}
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+function fromCSV(text){
+  const rows=parseCSV(text); if(!rows.length) return [];
+  const h=rows[0].map(norm);
+  const col=(names,def)=>{for(const n of names){const i=h.findIndex(x=>x.startsWith(n)); if(i>=0) return i} return def};
+  const C={d:col(["data","fecha"],0),p:col(["publicacio"],1),t:col(["tipus","tipo"],2),f:col(["format"],3),n:col(["n"],4),e:col(["estat","estado"],5),r:col(["responsable"],6),i:col(["idees","ideas"],8)};
+  return rows.slice(1).map(r=>({d:r[C.d],p:r[C.p],t:r[C.t],f:r[C.f],n:r[C.n],e:r[C.e],r:r[C.r],i:r[C.i]})).filter(x=>parseDate(x.d)&&x.p);
+}
+function prep(list){
+  return list.map(x=>{const d=parseDate(x.d);const dl=new Date(d);dl.setDate(dl.getDate()-3);
+    return {...x,date:d,k:key(d),dl,n:x.n===""||x.n==null?"":Number(x.n),e:(x.e||"").trim(),r:(x.r||"").trim(),t:(x.t||"").trim()}})
+   .sort((a,b)=>a.date-b.date||(a.t==="Data especial"?-1:1));
+}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+async function getData(){
+  const st=$("#status");
+  if(!API_URL){
+    const c=load("xarxes_local"); items=prep(c?JSON.parse(c):FALLBACK);
+    st.className="status"; st.textContent="Mode local: els canvis només es guarden en aquest dispositiu.";
+    return;
+  }
+  try{
+    const r=await fetch(API_URL+"?t="+Date.now(),{cache:"no-store"}); const j=await r.json();
+    if(!j.ok) throw new Error(j.error||"error");
+    items=prep(j.items); store("xarxes_cache",JSON.stringify(j.items)); store("xarxes_when",new Date().toISOString());
+    st.className="status"; st.textContent="Actualitzat "+fmtWhen(new Date());
+  }catch(e){
+    const c=load("xarxes_cache"); items=prep(c?JSON.parse(c):FALLBACK);
+    st.className="status err"; st.textContent=c?"Sense connexió · última còpia "+fmtWhen(new Date(load("xarxes_when"))):"No s'ha pogut connectar.";
+  }
+}
+const fmtWhen=d=>d.toLocaleString("ca-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const plain=x=>({id:x.id,d:x.k||x.d,p:x.p,t:x.t,f:x.f,n:x.n,e:x.e,r:x.r,i:x.i});
+
+const done=x=>x.e==="Publicat";
+function pass(x){
+  if(filter==="esp") return x.t==="Data especial";
+  if(filter==="pend") return !done(x);
+  return true;
+}
+const tip=x=>TIPUS[x.t]||TIPUS["Extra"];
+
+function renderMonth(){
+  const y=cur.getFullYear(),m=cur.getMonth();
+  $("#mtitle").textContent=MESOS[m]+" "+y;
+  const first=new Date(y,m,1), start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
+  const byDay={}; items.filter(pass).forEach(x=>(byDay[x.k]=byDay[x.k]||[]).push(x));
+  const tk=key(today()); let h="";
+  const weeks=Math.ceil((((first.getDay()+6)%7)+new Date(y,m+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d),out=d.getMonth()!==m,list=byDay[k]||[];
+    const we=d.getDay()===0||d.getDay()===6;
+    h+=`<div class="day${out?" out":""}${we?" we":""}${k===tk?" today":""}" data-k="${k}"><span class="num">${d.getDate()}</span>`;
+    if(!out){
+      h+=list.map(x=>`<div class="ev${done(x)?" pub":""}" style="--c:${tip(x).c};--b:${tip(x).b}">${x.t==="Data especial"?"★ ":""}${esc(x.p)}</div>`).join("");
+      h+=`<div class="dots">${list.map(x=>`<span class="dot" style="--c:${done(x)?"var(--pub)":tip(x).c}"></span>`).join("")}</div>`;
+    }
+    h+="</div>";
+  }
+  $("#grid").innerHTML=h;
+}
+
+function itemHTML(x){
+  const t=tip(x), late=!done(x)&&x.dl<today()&&x.e!=="Llest";
+  return `<div class="item${late?" late":""}" style="--c:${t.c};--b:${t.b}" data-k="${x.k}">
+    <div class="date"><b>${x.date.getDate()}</b><span>${DIES_C[x.date.getDay()]}</span></div>
+    <div class="body"><div class="t">${x.t==="Data especial"?"★ ":""}${esc(x.p)}</div>
+    <div class="meta"><span class="pill tipo">${esc(x.t)}</span>${x.f?`<span class="pill">${esc(x.f)}</span>`:""}${x.n!==""&&x.n>0?`<span class="pill">${x.n} ${x.n==1?"imatge":"imatges"}</span>`:""}
+    <span class="pill st-${esc(x.e)}">${esc(x.e||"Pendent")}</span>${x.r?`<span class="pill">👤 ${esc(x.r)}</span>`:""}</div>
+    ${late?`<div class="meta"><span class="warn">⚠ El disseny havia d'estar llest el ${x.dl.getDate()}/${x.dl.getMonth()+1}</span></div>`:""}</div></div>`;
+}
+
+function renderList(){
+  const t0=today(), wk=new Date(t0); wk.setDate(t0.getDate()+7);
+  const next7=items.filter(x=>x.date>=t0&&x.date<wk);
+  const pendLate=items.filter(x=>!done(x)&&x.e!=="Llest"&&x.dl<t0&&x.date>=t0).length;
+  $("#sum").innerHTML=`<div><b>${next7.length}</b><span>propers 7 dies</span></div>
+    <div><b>${next7.reduce((s,x)=>s+(+x.n||0),0)}</b><span>imatges a preparar</span></div>
+    <div><b style="color:${pendLate?"#b45309":"inherit"}">${pendLate}</b><span>disseny endarrerit</span></div>`;
+  let list=items.filter(pass).filter(x=>showPast||x.date>=t0);
+  if(!list.length){$("#list").innerHTML=`<div class="empty">No hi ha publicacions amb aquest filtre.</div>`;return}
+  const groups=[];let last=null;
+  list.forEach(x=>{const mon=new Date(x.date);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const g=key(mon);
+    if(g!==last){groups.push({mon,items:[]});last=g} groups[groups.length-1].items.push(x)});
+  $("#list").innerHTML=(showPast?"":`<button class="more" id="past">Mostra també les passades</button>`)+
+    groups.map(g=>{const sun=new Date(g.mon);sun.setDate(sun.getDate()+6);
+      return `<div class="week"><h3>Setmana del ${g.mon.getDate()} ${MESOS[g.mon.getMonth()].slice(0,3)} al ${sun.getDate()} ${MESOS[sun.getMonth()].slice(0,3)}</h3>${g.items.map(itemHTML).join("")}</div>`}).join("");
+  const p=$("#past"); if(p) p.onclick=()=>{showPast=true;renderList()};
+}
+
+const ESTATS=["Pendent","En disseny","Llest","Publicat"];
+const CAN_EDIT=true;
+let openK=null;
+function detHTML(x,idx){const t=tip(x);
+  return `<div class="det" style="--c:${t.c}">
+     <div class="t">${x.t==="Data especial"?"★ ":""}${esc(x.p)}</div>
+     <dl class="kv"><dt>Tipus</dt><dd>${esc(x.t)}</dd><dt>Format</dt><dd>${esc(x.f||"—")}</dd>
+     <dt>Imatges</dt><dd>${x.n===""?"—":x.n}</dd>${CAN_EDIT?"":`<dt>Estat</dt><dd><span class="pill st-${esc(x.e)}">${esc(x.e||"Pendent")}</span></dd>`}
+     <dt>Responsable</dt><dd>${esc(x.r||"Sense assignar")}</dd>
+     <dt>Disseny llest</dt><dd>abans del ${DIES_C[x.dl.getDay()]} ${x.dl.getDate()}/${x.dl.getMonth()+1}</dd></dl>
+     ${x.i?`<div class="notes">💡 ${esc(x.i)}</div>`:""}
+     ${CAN_EDIT?`<div class="seg">${ESTATS.map(s=>`<button data-st="${s}" data-idx="${idx}" class="${(x.e||"Pendent")===s?"on":""}">${s}</button>`).join("")}</div>
+     <div class="actions"><button class="btn" data-edit="${idx}">✎ Editar</button></div>`:""}</div>`}
+let dayList=[];
+function openDay(k){
+  openK=k; const list=items.filter(x=>x.k===k);const d=parseDate(k); dayList=list;
+  document.querySelectorAll(".day.sel").forEach(e=>e.classList.remove("sel"));
+  const el=document.querySelector(`.day[data-k="${k}"]`); if(el) el.classList.add("sel");
+  $("#sheetBody").innerHTML=`<h2>${DIES[d.getDay()][0].toUpperCase()+DIES[d.getDay()].slice(1)} ${d.getDate()} de ${MESOS[d.getMonth()]}</h2>`+
+   (list.length?list.map(detHTML).join(""):`<div class="empty">Cap publicació aquest dia.</div>`)+
+   (CAN_EDIT?`<div class="actions"><button class="btn pri" id="addHere">＋ Afegir publicació aquest dia</button></div>`:"");
+  const ah=$("#addHere"); if(ah) ah.onclick=()=>openForm(null,k);
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+}
+$("#sheetBody").addEventListener("click",async e=>{
+  const s=e.target.closest("[data-st]"); if(s){const x=dayList[+s.dataset.idx]; if(x.e===s.dataset.st) return;
+    await save({action:"update",id:x.id,values:{e:s.dataset.st}},"Estat: "+s.dataset.st); return;}
+  const ed=e.target.closest("[data-edit]"); if(ed){openForm(dayList[+ed.dataset.edit]);}
+});
+function openForm(x,k){
+  const v=x||{d:k||key(today()),p:"",t:"Data especial",f:"Post",n:1,e:"Pendent",r:"",i:""};
+  const opt=(arr,sel)=>arr.map(o=>`<option ${o===sel?"selected":""}>${esc(o)}</option>`).join("");
+  $("#sheetBody").innerHTML=`<h2>${x?"Editar publicació":"Nova publicació"}</h2>
+   <form class="ed" id="edForm">
+    <label>Títol</label><input name="p" required value="${esc(v.p)}">
+    <div class="row2"><div><label>Data</label><input type="date" name="d" required value="${esc(x?x.k:v.d)}"></div>
+    <div><label>Tipus</label><select name="t">${opt(Object.keys(TIPUS),v.t)}</select></div></div>
+    <div class="row2"><div><label>Format</label><input name="f" value="${esc(v.f)}" list="fmts"></div>
+    <div><label>Nº imatges</label><input type="number" min="0" name="n" inputmode="numeric" value="${esc(v.n)}"></div></div>
+    <datalist id="fmts"><option>Post</option><option>Post + story</option><option>Carrusel</option><option>Reel</option><option>Reel / TikTok</option><option>Stories</option></datalist>
+    <div class="row2"><div><label>Estat</label><select name="e">${opt(ESTATS,v.e||"Pendent")}</select></div>
+    <div><label>Responsable</label><input name="r" value="${esc(v.r)}" autocomplete="off"></div></div>
+    <label>Idees / notes</label><textarea name="i">${esc(v.i)}</textarea>
+    <div class="actions"><button type="button" class="btn" id="cancel">Cancel·lar</button><button class="btn pri">Desa</button></div>
+    ${x?`<div class="actions"><button type="button" class="btn del" id="delBtn">Esborrar publicació</button></div>`:""}
+   </form>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#cancel").onclick=()=>openK&&x?openDay(openK):closeSheet();
+  const db=$("#delBtn"); if(db) db.onclick=async()=>{ if(!confirm("Segur que vols esborrar aquesta publicació del full?")) return;
+    if(await save({action:"delete",id:x.id},"Publicació esborrada")) closeSheet(); };
+  $("#edForm").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target).entries());
+    const ok=x?await save({action:"update",id:x.id,values:f},"Desat")
+              :await save({action:"add",values:f},"Publicació afegida");
+    if(ok){const d=parseDate(f.d);cur=new Date(d.getFullYear(),d.getMonth(),1);render();openDay(key(d));}};
+}
+function toast(msg,err){const t=$("#toast");t.textContent=msg;t.className="toast on"+(err?" err":"");clearTimeout(toast.h);toast.h=setTimeout(()=>t.className="toast",2600)}
+function getPin(){let p=load("xarxes_pin"); if(!p){p=prompt("PIN per editar (te'l dona qui porta les xarxes):");if(p)store("xarxes_pin",p.trim())} return p&&p.trim()}
+function applyLocal(body){
+  let list=items.map(plain);
+  if(body.action==="update"){const x=list.find(x=>x.id===body.id); Object.assign(x,body.values)}
+  if(body.action==="add") list.push({...body.values,id:"l"+Date.now()});
+  if(body.action==="delete") list=list.filter(x=>x.id!==body.id);
+  store("xarxes_local",JSON.stringify(list)); return list;
+}
+async function save(body,okMsg){
+  $("#sheet").classList.add("busy");
+  try{
+    let list;
+    if(!API_URL){ list=applyLocal(body); }
+    else{
+      const pin=getPin(); if(!pin) return false;
+      const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({...body,pin})}); const j=await r.json();
+      if(!j.ok){ if(/PIN/.test(j.error||"")) store("xarxes_pin",""); throw new Error(j.error||"Error"); }
+      list=j.items; store("xarxes_cache",JSON.stringify(list));
+    }
+    items=prep(list); render();
+    if(body.action==="update"&&openK&&!body.values.d) openDay(openK);
+    toast(okMsg); return true;
+  }catch(e){toast(e.message==="Failed to fetch"?"Sense connexió, no s'ha desat":e.message,true);return false}
+  finally{$("#sheet").classList.remove("busy")}
+}
+function exportCSV(){
+  const cols=["Data","Publicació","Tipus","Format","Nº imatges","Estat","Responsable","Idees / notes"];
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=items.map(x=>[x.k,x.p,x.t,x.f,x.n,x.e||"Pendent",x.r,x.i].map(q).join(","));
+  const blob=new Blob(["\ufeff"+cols.map(q).join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xarxes-volei-sant-celoni.csv";a.click();
+}
+function closeSheet(){$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
+
+function render(){ $("#vMes").hidden=view!=="mes"; $("#vLlista").hidden=view!=="llista"; $("#monthnav").style.display=view==="mes"?"flex":"none";
+  view==="mes"?renderMonth():renderList(); }
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));view=b.dataset.v;render()});
+document.querySelectorAll("#filters .chip").forEach(b=>b.onclick=()=>{document.querySelectorAll("#filters .chip").forEach(x=>x.classList.toggle("on",x===b));filter=b.dataset.f;render()});
+$("#prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+$("#next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$("#todayBtn").onclick=()=>{const t=today();cur=new Date(t.getFullYear(),t.getMonth(),1);render();if(view==="mes")openDay(key(t))};
+$("#reloadBtn").onclick=async()=>{$("#status").textContent="Actualitzant…";await getData();render()};
+$("#grid").onclick=e=>{const d=e.target.closest(".day");if(d&&!d.classList.contains("out"))openDay(d.dataset.k)};
+$("#list").onclick=e=>{const d=e.target.closest(".item");if(d)openDay(d.dataset.k)};
+$("#scrim").onclick=closeSheet;
+$("#expBtn").onclick=exportCSV;
+if(CAN_EDIT){$("#addBtn").hidden=false;$("#addBtn").onclick=()=>openForm(null,openK||key(today()));}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+let sy=null;$("#sheet").addEventListener("touchstart",e=>sy=e.touches[0].clientY,{passive:true});
+$("#sheet").addEventListener("touchend",e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>80&&$("#sheet").scrollTop<=0)closeSheet();sy=null});
+
+(async()=>{
+  await getData();
+  const t=today(), firstItem=items[0]?.date, lastItem=items[items.length-1]?.date;
+  let base=t; if(firstItem&&t<firstItem) base=firstItem; if(lastItem&&t>lastItem) base=lastItem;
+  cur=new Date(base.getFullYear(),base.getMonth(),1);
+  render();
+})();
+</script>
+</body>
+</html>
