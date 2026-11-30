@@ -109,14 +109,18 @@ main{max-width:760px;margin:0 auto;padding:14px 12px calc(30px + env(safe-area-i
 .segs button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 2px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .segs button .ic{font-size:18px}
 .segs button.on{border-color:var(--c);background:var(--b);color:var(--c)}
-form.ed label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
-form.ed input,form.ed select,form.ed textarea{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-form.ed textarea{min-height:72px;resize:vertical}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.actions{display:flex;gap:8px;margin-top:14px}
-.btn{border:0;border-radius:12px;padding:13px 14px;font-size:15px;font-weight:700;cursor:pointer;background:#e9eaee}
+form.ed label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+form.ed input,form.ed select,form.ed textarea{display:block;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;padding:0 12px;height:50px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+form.ed select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2370747d' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:34px}
+form.ed input[type=date]{text-align:left;line-height:50px}
+form.ed input[type=date]::-webkit-date-and-time-value{text-align:left}
+form.ed textarea{min-height:90px;height:auto;padding:12px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.row2>div{min-width:0}
+.actions{display:flex;gap:12px;margin-top:24px}
+.btn{border:0;border-radius:12px;padding:15px 18px;min-height:52px;font-size:15px;font-weight:700;cursor:pointer;background:#e9eaee}
 .btn.pri{background:var(--red);color:#fff;flex:1}
-.btn.del{background:none;color:var(--red);width:100%;margin-top:6px}
+.btn.del{background:#fff;color:var(--red);width:100%;margin-top:36px;border:1px solid #f3c2c6}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-150px);background:#17181c;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
 .toast.on{transform:translateX(-50%)}
 .toast.err{background:var(--red)}
@@ -258,7 +262,6 @@ function cardHTML(x){
   const sub=[];
   if(isEsp(x)) sub.push(`<span class="tag">★ ESPECIAL</span>`);
   sub.push(`<span>${esc(x.f||"")}${x.n>0?` · ${x.n} ${x.n==1?"imatge":"imatges"}`:""}</span>`);
-  if(x.r) sub.push(`<span class="who">👤 ${esc(x.r)}</span>`);
   if(isLate(x)) sub.push(`<span class="late">⚠ disseny endarrerit</span>`);
   return `<div class="card${isEsp(x)?" esp":""}${isDone(x)?" done":""}" data-id="${esc(x.id)}">
     <div class="fmt">${fmtIcon(x.f)}</div>
@@ -329,7 +332,7 @@ function openItem(id){
   $("#sheetBody").innerHTML=`
     <h2>${isEsp(x)?"★ ":""}${esc(x.p)}</h2>
     <div class="when">${cap(DIES[x.date.getDay()])} ${x.date.getDate()} de ${MESOS[x.date.getMonth()]} · ${fmtIcon(x.f)} ${esc(x.f||"")}${x.n>0?` · ${x.n} ${x.n==1?"imatge":"imatges"}`:""}<br>
-    Disseny llest abans del ${DIES[x.dl.getDay()]} ${x.dl.getDate()}/${x.dl.getMonth()+1}${x.r?` · 👤 ${esc(x.r)}`:""}</div>
+    Disseny llest abans del ${DIES[x.dl.getDay()]} ${x.dl.getDate()}/${x.dl.getMonth()+1}</div>
     ${x.i?`<div class="idea">💡 ${esc(x.i)}</div>`:""}
     <div class="segs">${ESTATS.map(s=>`<button data-set="${s.k}" class="${x.e===s.k?"on":""}" style="--c:${s.c};--b:${s.b}"><span class="ic">${s.ic}</span>${s.k}</button>`).join("")}</div>
     <div class="actions"><button class="btn pri" id="editBtn">✎ Editar detalls</button></div>`;
@@ -342,12 +345,11 @@ function openForm(x,k){
   $("#sheetBody").innerHTML=`<h2>${x?"Editar publicació":"Nova publicació"}</h2>
    <form class="ed" id="edForm">
     <label>Què es publica?</label><input name="p" required value="${esc(v.p)}" placeholder="Ex: Felicitació de Nadal">
-    <div class="row2"><div><label>Dia</label><input type="date" name="d" required value="${esc(v.k)}"></div>
-    <div><label>Tipus</label><select name="t">${opt(TIPUS,v.t)}</select></div></div>
-    <div class="row2"><div><label>Format</label><select name="f">${opt(["Post","Post + story","Carrusel","Carrusel + reel","Reel","Reel / TikTok","Stories","Post o reel"],v.f)}${["Post","Post + story","Carrusel","Carrusel + reel","Reel","Reel / TikTok","Stories","Post o reel"].includes(v.f)?"":`<option selected>${esc(v.f)}</option>`}</select></div>
-    <div><label>Nº imatges</label><input type="number" min="0" name="n" inputmode="numeric" value="${esc(v.n)}"></div></div>
-    <div class="row2"><div><label>Estat</label><select name="e">${opt(ESTATS.map(s=>s.k),v.e)}</select></div>
-    <div><label>Responsable</label><input name="r" value="${esc(v.r)}" autocomplete="off" placeholder="Qui ho fa?"></div></div>
+    <label>Dia</label><input type="date" name="d" required value="${esc(v.k)}">
+    <div class="row2"><div><label>Tipus</label><select name="t">${opt(TIPUS,v.t)}</select></div>
+    <div><label>Format</label><select name="f">${opt(["Post","Post + story","Carrusel","Carrusel + reel","Reel","Reel / TikTok","Stories","Post o reel"],v.f)}${["Post","Post + story","Carrusel","Carrusel + reel","Reel","Reel / TikTok","Stories","Post o reel"].includes(v.f)?"":`<option selected>${esc(v.f)}</option>`}</select></div></div>
+    <div class="row2"><div><label>Nº imatges</label><input type="number" min="0" name="n" inputmode="numeric" value="${esc(v.n)}"></div>
+    <div><label>Estat</label><select name="e">${opt(ESTATS.map(s=>s.k),v.e)}</select></div></div>
     <label>Idees / notes</label><textarea name="i">${esc(v.i)}</textarea>
     <div class="actions"><button type="button" class="btn" id="cancel">Cancel·lar</button><button class="btn pri">Desa</button></div>
     ${x?`<button type="button" class="btn del" id="delBtn">Esborrar publicació</button>`:""}
@@ -372,9 +374,9 @@ $("#navTitle").onclick=e=>{if(e.target.closest("[data-today]"))jumpTo(today())};
 $("#reloadBtn").onclick=async()=>{$("#status").textContent="Actualitzant…";await getData();render();toast("Actualitzat")};
 $("#addBtn").onclick=()=>openForm(null,view==="mes"&&selDay?selDay:key(today()));
 $("#expBtn").onclick=()=>{
-  const cols=["Data","Publicació","Tipus","Format","Nº imatges","Estat","Responsable","Idees / notes"];
+  const cols=["Data","Publicació","Tipus","Format","Nº imatges","Estat","Idees / notes"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const rows=items.map(x=>[x.k,x.p,x.t,x.f,x.n,x.e,x.r,x.i].map(q).join(","));
+  const rows=items.map(x=>[x.k,x.p,x.t,x.f,x.n,x.e,x.i].map(q).join(","));
   const blob=new Blob(["﻿"+cols.map(q).join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xarxes-volei-sant-celoni.csv";a.click();
 };
