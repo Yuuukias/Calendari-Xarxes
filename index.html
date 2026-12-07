@@ -427,9 +427,9 @@ function defaultMatches(x){
   if(isRes(x)){ // copia els partits de la planificació d'aquella jornada
     const {sat}=weekendOf(x),plan=items.find(y=>isPlan(y)&&y.k===key(addDays(sat,-4)));
     const pm=plan&&readM(plan);
-    if(pm&&pm.matches.length) return pm.matches.filter(r=>r.riv).map(r=>({cat:r.cat,loc:r.loc,riv:r.riv,sv:"",sr:""}))
+    if(pm&&pm.matches.length) return pm.matches.filter(r=>r.riv).map(r=>({day:r.day||"ds",cat:r.cat,loc:r.loc,riv:r.riv,sv:"",sr:""}))
       .sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat));
-    return CATS.map(c=>({cat:c,loc:true,riv:"",sv:"",sr:""}));
+    return CATS.map(c=>({day:"ds",cat:c,loc:true,riv:"",sv:"",sr:""}));
   }
   // planificació: agafa categories, rivals no
   return CATS.map(c=>({day:"ds",h:"",cat:c,loc:true,riv:"",pav:PAV_LOCAL,pista:""}));
@@ -448,8 +448,8 @@ function rowHTML(r,i){
   const lv=`<div class="lv"><button type="button" data-lv="${i}" data-v="1" class="${r.loc?"on":""}">🏠 Local</button><button type="button" data-lv="${i}" data-v="0" class="${r.loc?"":"on"}">🚌 Visitant</button></div>`;
   return `<div class="mrow${r.riv?"":" empty"}" data-i="${i}">
     <div class="mhead"><input class="cat" data-f="cat" value="${esc(r.cat)}" list="catList" placeholder="Categoria"><button type="button" class="rm" data-rm="${i}" aria-label="Treure">✕</button></div>
-    ${plan?`<div class="g3"><select data-f="day"><option value="ds" ${r.day!=="dg"?"selected":""}>Dissabte</option><option value="dg" ${r.day==="dg"?"selected":""}>Diumenge</option></select>
-      <input data-f="h" type="time" value="${esc(r.h)}">${lv}</div>`:lv}
+    ${(()=>{const ds=`<select data-f="day"><option value="ds" ${r.day!=="dg"?"selected":""}>Dissabte</option><option value="dg" ${r.day==="dg"?"selected":""}>Diumenge</option></select>`;
+      return plan?`<div class="g3">${ds}<input data-f="h" type="time" value="${esc(r.h)}">${lv}</div>`:`<div class="g3">${ds}<span></span>${lv}</div>`})()}
     <input data-f="riv" value="${esc(r.riv)}" placeholder="Rival (buit = no juga)" autocapitalize="characters">
     ${plan?`<div class="g2"><input data-f="pav" value="${esc(r.pav)}" list="pavList" placeholder="Pavelló"><input data-f="pista" value="${esc(r.pista)}" placeholder="Pista"></div>`
       :`<div class="sets"><span>VSC</span><input data-f="sv" type="number" inputmode="numeric" min="0" max="3" value="${esc(r.sv)}"><b>–</b><input data-f="sr" type="number" inputmode="numeric" min="0" max="3" value="${esc(r.sr)}"><span>Rival</span></div>`}
@@ -477,7 +477,7 @@ function drawEditor(){
       keepScroll(drawRows);return}
     const rm=e.target.closest("[data-rm]");if(rm){edRows.splice(+rm.dataset.rm,1);keepScroll(drawRows)}
   };
-  $("#addRow").onclick=()=>{edRows.push(isPlan(edItem)?{day:"dg",h:"",cat:"",loc:true,riv:"",pav:PAV_LOCAL,pista:""}:{cat:"",loc:true,riv:"",sv:"",sr:""});keepScroll(drawRows)};
+  $("#addRow").onclick=()=>{edRows.push(isPlan(edItem)?{day:"dg",h:"",cat:"",loc:true,riv:"",pav:PAV_LOCAL,pista:""}:{day:"dg",cat:"",loc:true,riv:"",sv:"",sr:""});keepScroll(drawRows)};
   $("#genBack").onclick=async()=>{await saveRows(true);openItem(edItem.id)};
   $("#genGo").onclick=async()=>{await saveRows(true);await showImages()};
   const ib=$("#impBtn");if(ib) ib.onclick=()=>{if(readM(edItem)&&!confirm("Això substituirà els partits que has escrit. Continuar?"))return;importLector(false)};
@@ -574,22 +574,12 @@ function icon(ctx,type,x,y,col){ // x,y = cantonada superior esquerra, 20x16
   if(type==="home"){ctx.beginPath();ctx.moveTo(x+10,y);ctx.lineTo(x+20,y+8);ctx.lineTo(x+17,y+8);ctx.lineTo(x+17,y+17);ctx.lineTo(x+12,y+17);ctx.lineTo(x+12,y+12);ctx.lineTo(x+8,y+12);ctx.lineTo(x+8,y+17);ctx.lineTo(x+3,y+17);ctx.lineTo(x+3,y+8);ctx.lineTo(x,y+8);ctx.closePath();ctx.fill()}
   else{ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x+1,y+2,19,12,2.5);ctx.stroke();ctx.fillRect(x+3,y+5,6,4);ctx.fillRect(x+11,y+5,7,4);ctx.beginPath();ctx.arc(x+5.5,y+16,2,0,7);ctx.arc(x+15.5,y+16,2,0,7);ctx.fill()}
 }
-function planPages(rows,x){
-  const {sat,sun}=weekendOf(x);
-  const valid=rows.filter(r=>r.riv&&r.riv.trim());
-  const groups=[["ds",sat],["dg",sun]].map(([k,d])=>({d,rows:valid.filter(r=>(r.day||"ds")===k).sort((a,b)=>mins(a.h)-mins(b.h))})).filter(g=>g.rows.length);
-  const pages=[];let cur=[],y=622;const MAX=1345;
-  for(const g of groups){
-    let first=true;
-    for(const r of g.rows){
-      const need=(first?35:0)+62;
-      if(y+need>MAX&&cur.length){pages.push(cur);cur=[];y=622;first=true}
-      if(first){cur.push({type:"day",d:g.d});y+=35;first=false}
-      cur.push({type:"m",r});y+=62;
-    }
-    y+=10;cur.push({type:"gap"});
+function planPages(rows,x){ // una imatge (o més) per dia
+  const {sat,sun}=weekendOf(x),valid=rows.filter(r=>r.riv&&r.riv.trim()),pages=[];
+  for(const [k,d] of [["ds",sat],["dg",sun]]){
+    const list=valid.filter(r=>(r.day||"ds")===k).sort((a,b)=>mins(a.h)-mins(b.h));
+    for(let i=0;i<list.length;i+=11){const items=[{type:"day",d},...list.slice(i,i+11).map(r=>({type:"m",r}))];items.d=d;pages.push(items)}
   }
-  if(cur.length) pages.push(cur);
   return pages;
 }
 const mins=h=>{const m=String(h||"").match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:9999};
@@ -624,16 +614,19 @@ function drawPlan(ctx,page,logo){
     y+=62;
   }
 }
-function resPages(rows){
-  const valid=rows.filter(r=>r.riv&&r.riv.trim());
-  const pages=[];for(let i=0;i<valid.length;i+=10)pages.push(valid.slice(i,i+10));
-  return pages.length?pages:[[]];
+function resPages(rows,x){ // una imatge (o més) per dia
+  const {sat,sun}=weekendOf(x),valid=rows.filter(r=>r.riv&&r.riv.trim()),pages=[];
+  for(const [k,d] of [["ds",sat],["dg",sun]]){
+    const list=valid.filter(r=>(r.day||"ds")===k);
+    for(let i=0;i<list.length;i+=10){const pg=list.slice(i,i+10);pg.d=d;pages.push(pg)}
+  }
+  return pages;
 }
 function drawRes(ctx,page,x,logo){
   header(ctx,false,logo);
-  const {sun}=weekendOf(x);
+  const dd=page.d;
   ctx.textAlign="left";ctx.fillStyle=G.pink;ctx.font="800 21px InterX";
-  ctx.fillText(`JORNADA ${dateLong(sun)} DE ${sun.getFullYear()}`,108,661);
+  ctx.fillText(`${DIES[dd.getDay()].toUpperCase()} ${dateLong(dd)} DE ${dd.getFullYear()}`,108,661);
   let y=676;
   for(const r of page){
     const home=r.loc?VSC:r.riv.trim(),away=r.loc?r.riv.trim():VSC;
@@ -656,11 +649,12 @@ function drawRes(ctx,page,x,logo){
 }
 async function renderImages(x,rows){
   await fontsReady();const logo=await loadLogo();
-  const plan=isPlan(x),pages=plan?planPages(rows,x):resPages(rows);
-  const {sun}=weekendOf(x),base=(plan?"planificacio":"resultats")+"-jornada-"+ddmmyyyy(sun);
-  return pages.map((pg,i)=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;const ctx=c.getContext("2d");
+  const plan=isPlan(x),pages=plan?planPages(rows,x):resPages(rows,x);
+  const pre=(plan?"planificacio":"resultats")+"-jornada-",cnt={};
+  return pages.map(pg=>{const c=document.createElement("canvas");c.width=1080;c.height=1350;const ctx=c.getContext("2d");
     plan?drawPlan(ctx,pg,logo):drawRes(ctx,pg,x,logo);
-    return {canvas:c,name:base+(pages.length>1?`-${i+1}`:"")+".png"}});
+    const k=ddmmyyyy(pg.d),n=(cnt[k]=(cnt[k]||0)+1),many=pages.filter(q=>ddmmyyyy(q.d)===k).length>1;
+    return {canvas:c,name:pre+k+(many?`-${n}`:"")+".png"}});
 }
 let lastImgs=[];
 async function showImages(){
