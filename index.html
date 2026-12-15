@@ -506,7 +506,8 @@ async function importLector(silent){
 /* ---------- lector-isquad ---------- */
 const up=s=>String(s||"").toUpperCase().replace(/\s+/g," ").trim();
 const ACC={"SENIOR":"SÈNIOR","FEMENI":"FEMENÍ","MASCULI":"MASCULÍ","ALEVI":"ALEVÍ","MIXTE":"MIXT"};
-const fixAcc=s=>up(s).split(" ").map(w=>ACC[w]||w).join(" ");
+const unMoji=s=>{s=String(s||"");if(!/[ÃÂ]/.test(s))return s;try{return decodeURIComponent(escape(s))}catch(e){return s}};
+const fixAcc=s=>up(unMoji(s)).split(" ").map(w=>ACC[w]||w).join(" ");
 function venueMemory(){const mem={};items.forEach(x=>(readM(x)?.matches||[]).forEach(r=>{if(r.riv&&!r.loc&&r.pav)mem[up(r.riv)]={pav:r.pav,pista:r.pista||""}}));return mem}
 const LOW=new Set(["de","del","dels","la","les","el","els","i","a","d","l"]);
 function nice(s){return String(s||"").toLowerCase().replace(/(^|[\s\-'’(])([a-zàèéíòóúïüç·])/g,(m,p,c)=>p+c.toUpperCase()).split(" ").map((w,i)=>i&&LOW.has(w.toLowerCase())?w.toLowerCase():w).join(" ").replace(/\bL'([A-Z])/g,"l'$1").replace(/^l'/,"L'").replace(/\bD'([A-Z])/g,"d'$1")}
