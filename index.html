@@ -508,6 +508,12 @@ const up=s=>String(s||"").toUpperCase().replace(/\s+/g," ").trim();
 const ACC={"SENIOR":"SÈNIOR","FEMENI":"FEMENÍ","MASCULI":"MASCULÍ","ALEVI":"ALEVÍ","MIXTE":"MIXT"};
 const fixAcc=s=>up(s).split(" ").map(w=>ACC[w]||w).join(" ");
 function venueMemory(){const mem={};items.forEach(x=>(readM(x)?.matches||[]).forEach(r=>{if(r.riv&&!r.loc&&r.pav)mem[up(r.riv)]={pav:r.pav,pista:r.pista||""}}));return mem}
+const LOW=new Set(["de","del","dels","la","les","el","els","i","a","d","l"]);
+function nice(s){return String(s||"").toLowerCase().replace(/(^|[\s\-'’(])([a-zàèéíòóúïüç·])/g,(m,p,c)=>p+c.toUpperCase()).split(" ").map((w,i)=>i&&LOW.has(w.toLowerCase())?w.toLowerCase():w).join(" ").replace(/\bL'([A-Z])/g,"l'$1").replace(/^l'/,"L'").replace(/\bD'([A-Z])/g,"d'$1")}
+function splitVenue(s){s=String(s||"").replace(/[\s-]+$/,"");const m=s.match(/^(.*?)\s*-\s*((?:PISTA|PISTE|COURT|ANNEX|PUJOLÓ - PISTA)\s*.*)$/i)||s.match(/^(.*)\s+-\s+(.+)$/);
+  let pav=m?m[1]:s,pista=m?m[2]:"";pista=pista.replace(/^.*?(PISTA\s*\d+).*$/i,"$1");
+  pav=nice(pav.split(/\s+-\s+/)[0]).replace(/^Pavello\b/,"Pavelló").replace(/^Pavelló Sot de les Granotes$/i,"Pavelló Sot de les Granotes");
+  return {pav,pista:/^\d+$/.test(pista.trim())?"Pista "+pista.trim():nice(pista)}}
 function splitScore(x,loc){const m=String(x||"").match(/(\d+)\s*-\s*(\d+)/);if(!m)return ["",""];return loc?[m[1],m[2]]:[m[2],m[1]]}
 async function lectorRows(sat,sun,plan){
   const base=LECTOR_URL.replace(/\/?$/,"/");
@@ -516,13 +522,20 @@ async function lectorRows(sat,sun,plan){
   const ks=key(sat),ku=key(sun),inW=d=>d===ks||d===ku,dayOf=d=>d===ku?"dg":"ds";
   const mem=venueMemory(),rows=[];
   const add=o=>{const riv=fixAcc(o.riv).replace(/\s+(INFANTIL|CADET|JUVENIL|SÈNIOR|SENIOR)\s+\d+A DIVISI.*$/,"").replace(/\s*-\s*$/,"").trim();const vm=mem[riv]||{};const [sv,sr]=splitScore(o.x,o.loc);
-    rows.push({day:dayOf(o.d),h:o.h||"",cat:o.cat,loc:o.loc,riv,pav:o.loc?PAV_LOCAL:(o.pav||vm.pav||""),pista:o.loc?"":(o.pav?"":(vm.pista||"")),sv,sr})};
+    rows.push({day:dayOf(o.d),h:o.h||"",cat:o.cat,loc:o.loc,riv,pav:o.loc?PAV_LOCAL:(o.pav||vm.pav||""),pista:o.pista!==undefined&&o.pista!==""?o.pista:(o.loc?"":(o.pav?"":(vm.pista||""))),sv,sr})};
   // federats (iSquad)
   const teams=(await Promise.all((cfg.teams||[]).map(id=>get("?team="+id)))).filter(j=>j&&j.team).map(j=>j.team);
   const byBase={};teams.forEach(t=>{const b=fixAcc(t.cat.split("·")[0]);(byBase[b]=byBase[b]||[]).push(t)});
   const div=c=>parseInt((c.match(/(\d+)a divisi/)||[])[1])||9;
   for(const [b,list] of Object.entries(byBase)){list.sort((a,c)=>div(a.cat)-div(c.cat));list.forEach((t,i)=>t.label=b+" "+"ABCDE"[i])}
-  teams.forEach(t=>(t.m||[]).filter(m=>inW(m.d)).forEach(m=>add({d:m.d,h:m.f?(m.t||""):"",cat:t.label,loc:m.h==1,riv:m.r,pav:m.v,x:m.x})));
+  // web clàssica d'iSquad (via el nostre worker): hora real, pavelló, pista i resultat
+  const classic=API_URL?await Promise.all(teams.map(tm=>tm.url?fetch(API_URL+"?isquad="+encodeURIComponent(tm.url)+"&team="+tm.id).then(r=>r.json()).catch(()=>null):null)):[];
+  teams.forEach((tm,ti)=>{
+    const cl=classic[ti]&&classic[ti].ok?classic[ti].m.filter(m=>inW(m.d)):null;
+    if(cl&&cl.length){cl.forEach(m=>{const {pav,pista}=splitVenue(m.lugar);
+      add({d:m.d,h:m.t,cat:tm.label,loc:m.home,riv:m.home?m.vis:m.local,pav:m.home?"":pav,pista,x:m.res})});return}
+    (tm.m||[]).filter(m=>inW(m.d)).forEach(m=>add({d:m.d,h:m.f?(m.t||""):"",cat:tm.label,loc:m.h==1,riv:m.r,pav:m.v,x:m.x}));
+  });
   // masters
   const ms=(await Promise.all((cfg.masters||[]).map(id=>get("?masters="+id)))).filter(j=>j&&j.team).map(j=>j.team);
   ms.forEach(t=>{const nm=up(t.cat.split("·").pop()).replace(/^SANT CELONI\s*/,"");
